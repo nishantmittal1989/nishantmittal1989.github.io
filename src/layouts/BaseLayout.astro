@@ -1,0 +1,63 @@
+---
+import '../styles/global.css';
+import { SITE_TITLE, SITE_DESCRIPTION, LINKEDIN_URL, AUTHOR } from '../consts';
+import { url } from '../utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const nav = [
+  { href: '/', label: 'Home' },
+  { href: '/blog/', label: 'Blog' },
+  { href: '/about/', label: 'About' },
+];
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href={url('/rss.xml')} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={AUTHOR} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="brand" href={url('/')}>{SITE_TITLE}</a>
+        <nav>
+          {nav.map((item) => (
+            <a href={url(item.href)} class={isActive(item.href) ? 'active' : ''}>{item.label}</a>
+          ))}
+          <a href={LINKEDIN_URL} target="_blank" rel="me noopener">LinkedIn</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <p>
+          © {new Date().getFullYear()} {AUTHOR}. Views are my own.
+          · <a href={LINKEDIN_URL} target="_blank" rel="me noopener">Connect on LinkedIn</a>
+          · <a href={url('/rss.xml')}>RSS</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

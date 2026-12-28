@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../utils';
+---
+<BaseLayout title="Page not found">
+  <h1>Page not found</h1>
+  <p>That page doesn't exist. <a href={url('/')}>Go back home</a>.</p>
+</BaseLayout>

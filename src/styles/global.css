@@ -1,0 +1,59 @@
+:root {
+  --bg: #fbfaf7;
+  --text: #1d1d1f;
+  --muted: #5f6368;
+  --accent: #1f3a5f;
+  --accent-soft: #e8eef6;
+  --border: #e4e1da;
+  --max: 42rem;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121417;
+    --text: #e8e6e3;
+    --muted: #a0a4a8;
+    --accent: #8fb3e0;
+    --accent-soft: #1d2a3a;
+    --border: #2a2e33;
+  }
+}
+* { box-sizing: border-box; }
+html { font-size: 18px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.65;
+}
+.wrap { max-width: var(--max); margin: 0 auto; padding: 0 1.25rem; }
+a { color: var(--accent); text-underline-offset: 3px; }
+h1, h2, h3 { font-family: Georgia, 'Times New Roman', serif; line-height: 1.25; }
+h1 { font-size: 2.1rem; margin: 2rem 0 0.5rem; }
+h2 { font-size: 1.4rem; margin-top: 2.2rem; }
+.site-header { border-bottom: 1px solid var(--border); }
+.header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; padding-bottom: 1rem; flex-wrap: wrap; }
+.brand { font-family: Georgia, serif; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+nav { display: flex; gap: 1.1rem; font-size: 0.95rem; }
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover, nav a.active { color: var(--accent); }
+main { padding-bottom: 3rem; }
+.hero { padding: 1.5rem 0 1rem; }
+.lead { font-size: 1.15rem; color: var(--muted); }
+.cta { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.button { display: inline-block; padding: 0.55rem 1.1rem; border-radius: 8px; background: var(--accent); color: var(--bg); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+.button.secondary { background: var(--accent-soft); color: var(--accent); }
+.post-card { padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+.post-card h3 { margin: 0; font-size: 1.25rem; }
+.post-card a { text-decoration: none; }
+.post-card p { margin: 0.3rem 0 0; }
+.meta { color: var(--muted); font-size: 0.85rem; }
+.badge { font-family: -apple-system, sans-serif; font-size: 0.7rem; background: #f4d58d; color: #4a3b00; border-radius: 4px; padding: 0.1rem 0.4rem; margin-left: 0.5rem; vertical-align: middle; }
+.draft-note { background: #f4d58d; color: #4a3b00; padding: 0.5rem 0.8rem; border-radius: 6px; font-size: 0.85rem; }
+.prose p, .prose li { font-size: 1rem; }
+.prose blockquote { border-left: 3px solid var(--accent); margin: 1.5rem 0; padding: 0.2rem 1rem; color: var(--muted); }
+.prose code { background: var(--accent-soft); padding: 0.1rem 0.3rem; border-radius: 4px; font-size: 0.88em; }
+.prose pre { padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+.post-footer { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--border); color: var(--muted); }
+.site-footer { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; padding: 1.2rem 0; }

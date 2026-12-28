@@ -1,0 +1,34 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LINKEDIN_URL } from '../../consts';
+import { url, formatDate, readingTime, isVisible } from '../../utils';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', isVisible);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(new URL(Astro.url.pathname, Astro.site).href)}`;
+---
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article class="post">
+    <header>
+      {post.data.draft && <p class="draft-note">Draft: only visible while you run the site locally.</p>}
+      <h1>{post.data.title}</h1>
+      <p class="meta">{formatDate(post.data.pubDate)} · {readingTime(post.body ?? '')}</p>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <footer class="post-footer">
+      <p>
+        If this was useful, <a href={shareUrl} target="_blank" rel="noopener">share it on LinkedIn</a>
+        or <a href={LINKEDIN_URL} target="_blank" rel="me noopener">follow me there</a> for the next one.
+      </p>
+      <p><a href={url('/blog/')}>← All posts</a></p>
+    </footer>
+  </article>
+</BaseLayout>
