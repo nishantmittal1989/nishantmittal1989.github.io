@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import GearTrain from '../components/GearTrain.astro';
+import ScrollDrive from '../components/ScrollDrive.astro';
 import { SITE_TITLE, SITE_DESCRIPTION, LINKEDIN_URL, AUTHOR } from '../consts';
 import { url } from '../utils';
 
@@ -12,9 +14,10 @@ const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
 const nav = [
-  { href: '/', label: 'Home' },
-  { href: '/blog/', label: 'Blog' },
-  { href: '/about/', label: 'About' },
+  { href: '/', label: 'home' },
+  { href: '/blog/', label: 'blog' },
+  { href: '/about/', label: 'about' },
+  { href: '/colophon/', label: 'how it works' },
 ];
 const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 ---
@@ -29,6 +32,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <meta name="author" content={AUTHOR} />
+    <meta name="theme-color" content="#0b1626" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -36,28 +41,32 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWit
     <meta name="twitter:card" content="summary" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <GearTrain />
     <header class="site-header">
       <div class="wrap header-row">
-        <a class="brand" href={url('/')}>{SITE_TITLE}</a>
-        <nav>
+        <a class="brand" href={url('/')}><span class="brand-mark">NM</span><span>{SITE_TITLE}</span></a>
+        <nav aria-label="Main">
           {nav.map((item) => (
-            <a href={url(item.href)} class={isActive(item.href) ? 'active' : ''}>{item.label}</a>
+            <a href={url(item.href)} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
           ))}
-          <a href={LINKEDIN_URL} target="_blank" rel="me noopener">LinkedIn</a>
+          <a href={LINKEDIN_URL} target="_blank" rel="me noopener">linkedin ↗</a>
         </nav>
       </div>
     </header>
-    <main class="wrap">
+    <main id="main" class="wrap">
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="wrap">
+      <div class="wrap footer-row">
+        <p>© {new Date().getFullYear()} {AUTHOR}. Views are my own.</p>
         <p>
-          © {new Date().getFullYear()} {AUTHOR}. Views are my own.
-          · <a href={LINKEDIN_URL} target="_blank" rel="me noopener">Connect on LinkedIn</a>
-          · <a href={url('/rss.xml')}>RSS</a>
+          <a href={LINKEDIN_URL} target="_blank" rel="me noopener">LinkedIn</a>
+          <a href={url('/rss.xml')}>RSS</a>
+          <a href={url('/colophon/')}>How this site works</a>
         </p>
       </div>
     </footer>
+    <ScrollDrive />
   </body>
 </html>

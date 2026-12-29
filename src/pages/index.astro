@@ -2,29 +2,61 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostCard from '../components/PostCard.astro';
-import { SITE_TAGLINE, LINKEDIN_URL } from '../consts';
+import RequestFlow from '../components/RequestFlow.astro';
+import { LINKEDIN_URL } from '../consts';
 import { url, isVisible } from '../utils';
 
 const posts = (await getCollection('blog', isVisible))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const spec = [
+  ['role', 'Principal Engineer, Tinder (Match Group)'],
+  ['focus', 'Backend distributed systems, platforms, APIs'],
+  ['experience', '15 years'],
+  ['writing', 'AI for the systems we build and run'],
+  ['format', 'Five-minute reads'],
+];
 ---
 <BaseLayout>
   <section class="hero">
-    <h1>Hi, I'm Nishant.</h1>
-    <p class="lead">{SITE_TAGLINE}</p>
-    <p>
-      I'm a principal engineer working on backend distributed systems. Here I write five-minute reads
-      on what AI changes, and what it doesn't, for the systems we build and run.
+    <p class="eyebrow">// principal engineer · backend distributed systems</p>
+    <h1>Nishant Mittal</h1>
+    <p class="lead">
+      Short, practical writing on AI, through the eyes of someone who builds the platforms it runs on:
+      latency, failure, cost and trust.
     </p>
+    <dl class="spec">
+      {spec.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
+    </dl>
     <p class="cta">
       <a class="button" href={url('/blog/')}>Read the blog</a>
-      <a class="button secondary" href={LINKEDIN_URL} target="_blank" rel="me noopener">Follow on LinkedIn</a>
+      <a class="button ghost" href={LINKEDIN_URL} target="_blank" rel="me noopener">Follow on LinkedIn ↗</a>
     </p>
   </section>
 
-  <section>
-    <h2>Latest posts</h2>
-    {posts.length === 0 && <p>First posts are on the way.</p>}
-    {posts.slice(0, 5).map((post) => <PostCard post={post} />)}
+  <section class="panel">
+    <h2 class="section-title"><span>01</span> The path every AI request takes</h2>
+    <p>
+      An AI feature is still a request moving through a system. Most of what makes it fast, safe and
+      affordable happens in the layers around the model, and that's what I write about.
+    </p>
+    <RequestFlow />
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title"><span>02</span> Latest writing</h2>
+    {posts.length === 0 && <p class="muted">First posts are on the way.</p>}
+    <ol class="post-list">
+      {posts.slice(0, 5).map((post, i) => <PostCard post={post} index={i} />)}
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2 class="section-title"><span>03</span> This page is a system too</h2>
+    <p>
+      The gears behind this page are real involute spur gears, generated from gear geometry at build
+      time and meshed so each pair turns at the right ratio as you scroll. The site ships as static
+      HTML with a few lines of JavaScript, and it stays still if you've asked your device for less motion.
+    </p>
+    <p><a href={url('/colophon/')}>Read how it works →</a></p>
   </section>
 </BaseLayout>

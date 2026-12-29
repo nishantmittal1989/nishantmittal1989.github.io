@@ -1,7 +1,18 @@
 # Nishant Mittal: AI blog
 
 A small, fast personal site built with [Astro](https://astro.build), hosted free on GitHub Pages.
-Pages: Home, Blog, About, plus an RSS feed and sitemap. LinkedIn is linked in the header, footer and on every post.
+Pages: Home, Blog, About and "How this site works", plus an RSS feed and sitemap. LinkedIn is linked in the header, footer and on every post.
+
+## The design
+
+- **Blueprint backdrop:** a train of eight involute spur gears, generated from gear geometry at build time (`src/lib/gears.ts`) and laid out so every pair meshes (`src/lib/train.ts`). The build fails if two gears would collide.
+- **Scroll drive:** `src/components/ScrollDrive.astro` turns the train as you scroll. It writes one CSS variable per frame, and each gear turns at its own ratio (`ω₂ = −ω₁ · z₁ / z₂`). A small readout in the corner shows the angle and speed.
+- **Request flow:** the home page diagram (`src/components/RequestFlow.astro`) shows a request moving through client, gateway, service and model, with no JavaScript.
+- **Reading progress:** posts show a progress bar using CSS scroll-driven animations where the browser supports them.
+- **Motion off:** if the reader's device is set to reduce motion, nothing moves.
+- **Light and dark:** colours follow the reader's system setting (`src/styles/global.css`).
+
+To change the gears, edit the tooth counts and angles in `src/lib/train.ts`. Gears that mesh must share the same module.
 
 ## Run it on your computer
 
@@ -31,6 +42,20 @@ Open http://localhost:4321. Posts marked `draft: true` show here with a yellow D
 5. The workflow in `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`. Watch it under the **Actions** tab; the first run takes a couple of minutes.
 
 Keep `package-lock.json` in the repo, because the deploy action uses it.
+
+## Update a site you've already pushed
+
+Copy everything from this folder into your local repo folder (replace existing files; don't copy `node_modules` or `dist`), then:
+
+```bash
+npm install
+npm run dev      # check it at http://localhost:4321
+git add .
+git commit -m "Redesign: blueprint gear train"
+git push
+```
+
+The Actions workflow publishes the new version in a couple of minutes.
 
 ## Write a new post
 

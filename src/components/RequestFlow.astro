@@ -1,0 +1,40 @@
+---
+// A small system diagram: a request travelling through the layers this blog writes about.
+// Packets move with SMIL animateMotion, so no JavaScript is involved; CSS hides them for
+// readers who prefer reduced motion.
+const nodes = [
+  { x: 20, label: 'client', note: 'app · agent' },
+  { x: 180, label: 'gateway', note: 'auth · limits · route' },
+  { x: 340, label: 'service', note: 'retries · fallbacks' },
+  { x: 500, label: 'model', note: 'tokens · latency' },
+];
+const W = 120, H = 54, Y = 40;
+const wire = `M${nodes[0].x + W} ${Y + H / 2} H${nodes[3].x}`;
+const back = `M${nodes[3].x} ${Y + H / 2 + 10} H${nodes[0].x + W}`;
+---
+<figure class="flow">
+  <svg viewBox="0 0 640 150" role="img" aria-labelledby="flow-title">
+    <title id="flow-title">A request flows from a client through an API gateway and a service to an AI model, and the response flows back.</title>
+    <path class="wire" d={wire} />
+    <path class="wire back" d={back} />
+    {nodes.map((n) => (
+      <g class="node">
+        <rect x={n.x} y={Y} width={W} height={H} rx="6" />
+        <text class="node-label" x={n.x + W / 2} y={Y + 24} text-anchor="middle">{n.label}</text>
+        <text class="node-note" x={n.x + W / 2} y={Y + 42} text-anchor="middle">{n.note}</text>
+      </g>
+    ))}
+    {[0, 1.1, 2.2].map((delay) => (
+      <circle class="packet" r="4">
+        <animateMotion dur="3.3s" begin={`${delay}s`} repeatCount="indefinite" path={wire} />
+      </circle>
+    ))}
+    {[0.6, 2.25].map((delay) => (
+      <circle class="packet reply" r="3.5">
+        <animateMotion dur="3.3s" begin={`${delay}s`} repeatCount="indefinite" path={back} />
+      </circle>
+    ))}
+    <text class="flow-caption" x="20" y="130">request →</text>
+    <text class="flow-caption" x="620" y="130" text-anchor="end">← response</text>
+  </svg>
+</figure>

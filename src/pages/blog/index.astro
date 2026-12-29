@@ -8,8 +8,13 @@ const posts = (await getCollection('blog', isVisible))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 <BaseLayout title="Blog" description="All posts on AI and distributed systems.">
+  <p class="eyebrow">// writing</p>
   <h1>Blog</h1>
   <p class="lead">Short, practical posts. Each one is about a five-minute read.</p>
-  {posts.length === 0 && <p>First posts are on the way.</p>}
-  {posts.map((post) => <PostCard post={post} />)}
+  <section class="panel">
+    {posts.length === 0 && <p class="muted">First posts are on the way.</p>}
+    <ol class="post-list">
+      {posts.map((post, i) => <PostCard post={post} index={i} />)}
+    </ol>
+  </section>
 </BaseLayout>

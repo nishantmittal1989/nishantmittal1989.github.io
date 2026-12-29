@@ -1,11 +1,17 @@
 ---
 import { url, formatDate, readingTime } from '../utils';
-const { post } = Astro.props;
+const { post, index } = Astro.props;
 ---
-<article class="post-card">
-  <a href={url(`/blog/${post.id}/`)}>
-    <h3>{post.data.title}{post.data.draft && <span class="badge">Draft</span>}</h3>
-  </a>
-  <p class="meta">{formatDate(post.data.pubDate)} · {readingTime(post.body ?? '')}</p>
-  <p>{post.data.description}</p>
-</article>
+<li class="post-row">
+  <span class="post-index">{String(index + 1).padStart(2, '0')}</span>
+  <div class="post-main">
+    <a class="post-title" href={url(`/blog/${post.id}/`)}>
+      {post.data.title}{post.data.draft && <span class="badge">draft</span>}
+    </a>
+    <p class="post-desc">{post.data.description}</p>
+  </div>
+  <span class="post-meta">
+    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+    <span>{readingTime(post.body ?? '')}</span>
+  </span>
+</li>

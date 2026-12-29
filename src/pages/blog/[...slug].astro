@@ -14,13 +14,18 @@ const { Content } = await render(post);
 const shareUrl = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(new URL(Astro.url.pathname, Astro.site).href)}`;
 ---
 <BaseLayout title={post.data.title} description={post.data.description}>
+  <div class="progress" aria-hidden="true"></div>
   <article class="post">
-    <header>
+    <header class="post-header">
       {post.data.draft && <p class="draft-note">Draft: only visible while you run the site locally.</p>}
+      <p class="eyebrow">// {post.data.tags.join(' · ') || 'post'}</p>
       <h1>{post.data.title}</h1>
-      <p class="meta">{formatDate(post.data.pubDate)} · {readingTime(post.body ?? '')}</p>
+      <p class="post-meta inline">
+        <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+        <span>{readingTime(post.body ?? '')}</span>
+      </p>
     </header>
-    <div class="prose">
+    <div class="prose panel">
       <Content />
     </div>
     <footer class="post-footer">
