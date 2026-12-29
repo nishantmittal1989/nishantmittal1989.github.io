@@ -1,0 +1,244 @@
+---
+// Every post, and every article published elsewhere, on a vertical timeline, newest first: the date on the left, a signal point on the line,
+// the topic on the right. Hovering or focusing the topic or its point opens a preview beside it.
+// Touch screens have no hover, so there the first tap opens the preview and the second the post.
+import { getCollection, render } from 'astro:content';
+import { ARTICLES } from '../articles';
+import { url, formatDate, readingTime, isVisible } from '../utils';
+
+const posts = await Promise.all((await getCollection('blog', isVisible)).map(async (post) => {
+  const { headings } = await render(post);
+  const { title, description, pubDate, tags, draft } = post.data;
+  return {
+    id: post.id, title, description, pubDate, tags, keywords: '', href: url(`/blog/${post.id}/`), where: '',
+    minutes: parseInt(readingTime(post.body ?? '')),
+    time: `${draft ? 'Draft, ' : ''}${readingTime(post.body ?? '')}`,
+    topics: headings.filter((h) => h.depth === 2).map((h) => h.text.replace(/^\d+\.\s*/, '')).filter((t) => !/takeaway/i.test(t)).slice(0, 6),
+  };
+}));
+const articles = ARTICLES.map((a) => ({ ...a, id: a.href, time: `${a.minutes} min read` }));
+const entries = [...posts, ...articles].sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+// What people can filter by comes from the posts themselves: topics, most used first, and years.
+const uses = new Map<string, number>();
+for (const tag of entries.flatMap((e) => e.tags)) uses.set(tag, (uses.get(tag) ?? 0) + 1);
+const allTopics = [...uses.keys()].sort((a, b) => uses.get(b)! - uses.get(a)! || a.localeCompare(b));
+const lengths = [['', 'Any length'], ['short', 'Under 5 min'], ['medium', '5 to 10 min'], ['long', 'Over 10 min']];
+const dates = [['', 'Any time'], ['30', 'Past month'], ['365', 'Past year'], ...[...new Set(entries.map((e) => String(e.pubDate.getUTCFullYear())))].map((y) => [y, y])];
+const day = (d: Date) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+<section class="home" aria-labelledby="blog-heading">
+  <h2 id="blog-heading">My Tech Blogs</h2>
+  <div class="tools">
+  <div class="bar">
+  <form class="search" role="search" data-index={url('/search.json')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5 21 21" /></svg>
+    <input type="search" aria-label="Search posts" placeholder="Search posts" autocomplete="off" spellcheck="false" enterkeyhint="search" />
+    <button type="button" aria-label="Clear search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button>
+  </form>
+  <button type="button" class="filter-button" aria-label="Filters" aria-expanded="false" aria-controls="filters">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="2.6" /><circle cx="8" cy="17" r="2.6" /></svg>
+    <span class="filter-count" hidden></span>
+  </button>
+  </div>
+  <form id="filters" class="filters" aria-label="Filters" autocomplete="off" hidden>
+    <fieldset>
+      <legend>Topics <span>Choose one or more</span></legend>
+      <div class="options">{allTopics.map((t) => <label><input type="checkbox" name="topic" value={t} /><span>{t}</span></label>)}</div>
+    </fieldset>
+    <fieldset>
+      <legend>Reading time</legend>
+      <div class="options">{lengths.map(([value, label]) => <label><input type="radio" name="length" value={value} checked={!value} /><span>{label}</span></label>)}</div>
+    </fieldset>
+    <fieldset>
+      <legend>Date</legend>
+      <div class="options">{dates.map(([value, label]) => <label><input type="radio" name="date" value={value} checked={!value} /><span>{label}</span></label>)}</div>
+    </fieldset>
+    <div class="filter-actions">
+      <button type="reset" class="text-button">Clear all</button>
+      <button type="submit" class="button">Show posts</button>
+    </div>
+  </form>
+  <p class="search-status"><span role="status"></span> <button type="button" class="text-button clear-filters" hidden>Clear filters</button></p>
+  </div>
+  <div class="posts">
+  <div class="scroller">
+  <ol class="timeline">
+    {entries.map(({ id, title, description, pubDate, tags, keywords, minutes, topics, time, where, href }) => (
+      <li data-id={id} data-tags={JSON.stringify(tags)} data-minutes={minutes} data-date={pubDate.toISOString()} data-search={[title, description, ...tags, keywords, ...topics, where, formatDate(pubDate)].join(' ')}>
+        <a class="entry" href={href} {...(where && { target: '_blank', rel: 'noopener' })}>
+          <time datetime={pubDate.toISOString()}>
+            {day(pubDate)}<span>{pubDate.getUTCFullYear()}</span>
+          </time>
+          <span class="point"></span>
+          <span class="topic">
+            <span class="topic-title">{title}</span>
+            <span class="topic-time">{time}{where && ` on ${where}`}<span class="topic-found" hidden>, mentioned in the post</span></span>
+          </span>
+          <span class="preview">
+            <span class="preview-card">
+              <span class="preview-text">{description}</span>
+              {topics.length > 0 && (
+                <span class="preview-topics">
+                  <span class="preview-label">What it covers</span>
+                  {topics.map((t) => <span class="preview-topic">{t}</span>)}
+                </span>
+              )}
+              <span class="preview-more">{where ? `Read on ${where} ↗` : 'Read post →'}</span>
+            </span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ol>
+  </div>
+  </div>
+</section>
+
+<script>
+  const entries = [...document.querySelectorAll<HTMLElement>('.entry')];
+  const show = (one?: HTMLElement) => entries.forEach((e) => e.classList.toggle('active', e === one));
+  let touch = false;
+  addEventListener('pointerdown', (e) => {
+    touch = e.pointerType === 'touch';
+    if (touch && !(e.target as Element).closest('.entry')) show();
+  });
+  addEventListener('keydown', () => { touch = false; });
+  for (const entry of entries) {
+    entry.addEventListener('click', (e) => {
+      if (!touch || entry.classList.contains('active')) return;
+      e.preventDefault(); show(entry);
+      setTimeout(() => entry.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 460); // once it has unfolded
+    });
+  }
+
+  /* ---------- Scrolling ---------- */
+  // Only the list scrolls. On wide screens the preview sits outside it, so it is never cut off: keep it
+  // level with its topic, and inside the window.
+  const scroller = document.querySelector<HTMLElement>('.scroller')!;
+  const wide = matchMedia('(min-width: 1100px)');
+  let current: HTMLElement | undefined;
+  function place(entry = current) {
+    current = entry;
+    if (!entry || !wide.matches) return;
+    const preview = entry.querySelector<HTMLElement>('.preview')!, beacon = document.querySelector('.beacon')!.getBoundingClientRect();
+    const box = entry.getBoundingClientRect(), view = scroller.getBoundingClientRect(), frame = scroller.parentElement!.getBoundingClientRect();
+    const middle = box.top + box.height / 2, height = preview.offsetHeight;
+    const highest = frame.left + preview.offsetLeft + preview.offsetWidth > beacon.left - 12 ? beacon.bottom + 12 : 16;
+    const top = Math.max(highest, Math.min(middle - height / 2, innerHeight - height - 16));
+    preview.style.top = `${top - frame.top}px`;
+    preview.style.setProperty('--level', `${middle - top}px`);
+    entry.classList.toggle('away', middle < view.top || middle > view.bottom);
+  }
+  for (const entry of entries) {
+    entry.addEventListener('pointerenter', () => place(entry));
+    entry.addEventListener('focus', () => place(entry));
+  }
+  scroller.addEventListener('scroll', () => place(), { passive: true });
+  addEventListener('resize', () => place());
+
+  /* ---------- Search and filters ---------- */
+  // Every word typed must appear somewhere in a post. Titles, summaries, tags and dates are on the page
+  // already; the full text arrives from search.json as soon as someone reaches for the search bar.
+  const form = document.querySelector<HTMLFormElement>('.search')!;
+  const input = form.querySelector('input')!, clear = form.querySelector('button')!;
+  const status = document.querySelector('.search-status [role=status]')!;
+  const list = document.querySelector<HTMLElement>('.posts')!, timeline = list.querySelector<HTMLElement>('.timeline')!;
+  const plain = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'");
+  const items = [...timeline.querySelectorAll<HTMLElement>('li')].map((li) => {
+    const title = li.querySelector<HTMLElement>('.topic-title')!;
+    return { li, title, tags: JSON.parse(li.dataset.tags!) as string[], minutes: Number(li.dataset.minutes), date: new Date(li.dataset.date!), name: title.textContent!, about: plain(li.dataset.search!), body: '', found: li.querySelector<HTMLElement>('.topic-found')! };
+  });
+
+  let index: Promise<void> | undefined;
+  const loadIndex = () => (index ??= fetch(form.dataset.index!)
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((text: Record<string, string>) => { for (const it of items) it.body = plain(text[it.li.dataset.id!] ?? ''); search(); })
+    .catch(() => { index = undefined; })); // titles and summaries still work, and the next try fetches again
+
+  /** Write the title with the matching words marked. */
+  function mark(it: (typeof items)[number], words: string[]) {
+    it.title.textContent = '';
+    const low = it.name.toLowerCase();
+    for (let i = 0; i < it.name.length;) {
+      const hits = words.map((w) => [low.indexOf(w, i), w.length]).filter(([at]) => at >= 0).sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+      if (!hits.length) { it.title.append(it.name.slice(i)); break; }
+      const [at, length] = hits[0], m = document.createElement('mark');
+      m.textContent = it.name.slice(at, at + length);
+      it.title.append(it.name.slice(i, at), m);
+      i = at + length;
+    }
+  }
+
+  const filters = document.querySelector<HTMLFormElement>('.filters')!;
+  const opener = document.querySelector<HTMLButtonElement>('.filter-button')!, badge = opener.querySelector<HTMLElement>('.filter-count')!;
+  const unfilter = document.querySelector<HTMLElement>('.clear-filters')!, showPosts = filters.querySelector<HTMLElement>('[type=submit]')!;
+  const chosen = () => {
+    const data = new FormData(filters);
+    return { topics: data.getAll('topic') as string[], length: data.get('length') as string, date: data.get('date') as string };
+  };
+  type Choice = ReturnType<typeof chosen>;
+  function passes(it: (typeof items)[number], { topics, length, date }: Choice) {
+    if (topics.length && !topics.some((t) => it.tags.includes(t))) return false; // any of the chosen topics
+    if (length && length !== (it.minutes < 5 ? 'short' : it.minutes <= 10 ? 'medium' : 'long')) return false;
+    if (date.length === 4) return String(it.date.getUTCFullYear()) === date;
+    return !date || Date.now() - it.date.getTime() <= Number(date) * 86_400_000;
+  }
+
+  function search() {
+    const choice = chosen(), active = choice.topics.length + Number(!!choice.length) + Number(!!choice.date);
+    const query = input.value.trim(), words = plain(query).split(/\s+/).filter(Boolean);
+    // Hold the list's height while it is filtered, so the search bar stays put as posts come and go.
+    if (!(words.length || active) || !wide.matches) list.style.flexBasis = '';
+    else if (!list.style.flexBasis) list.style.flexBasis = `${list.offsetHeight}px`;
+    let count = 0;
+    for (const it of items) {
+      const match = passes(it, choice) && words.every((w) => it.about.includes(w) || it.body.includes(w));
+      it.li.hidden = !match;
+      it.found.hidden = !match || words.every((w) => it.about.includes(w));
+      mark(it, words);
+      if (match) count++;
+    }
+    clear.hidden = !input.value;
+    timeline.hidden = count === 0;
+    const posts = `${count} ${count === 1 ? 'post' : 'posts'}`;
+    status.textContent = !words.length && !active ? '' : count ? `${posts} found` : `No posts match ${words.length ? `"${query}"` : 'these filters'}${words.length && active ? ' with these filters' : ''}`;
+    showPosts.textContent = count ? `Show ${posts}` : 'No posts match';
+    unfilter.hidden = !active;
+    badge.hidden = !active; badge.textContent = String(active);
+    opener.setAttribute('aria-label', active ? `Filters, ${active} on` : 'Filters');
+  }
+  const refilter = () => { show(); scroller.scrollTop = 0; search(); };
+  function panel(open: boolean) {
+    filters.hidden = !open;
+    opener.setAttribute('aria-expanded', String(open));
+    if (open) filters.style.maxHeight = `${Math.max(220, innerHeight - filters.getBoundingClientRect().top - 16)}px`;
+  }
+  opener.addEventListener('click', () => panel(filters.hidden));
+  filters.addEventListener('change', refilter);
+  filters.addEventListener('reset', () => setTimeout(refilter)); // the choices clear just after this event
+  filters.addEventListener('submit', (e) => { e.preventDefault(); panel(false); opener.focus(); });
+  unfilter.addEventListener('click', () => { filters.reset(); opener.focus(); });
+  addEventListener('pointerdown', (e) => {
+    if (!filters.hidden && !(e.target as Element).closest('.filters, .filter-button')) panel(false);
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !filters.hidden) { panel(false); opener.focus(); }
+  });
+  const reset = () => { input.value = ''; search(); input.focus(); };
+  input.addEventListener('focus', loadIndex);
+  input.addEventListener('input', () => { show(); scroller.scrollTop = 0; loadIndex(); search(); });
+  input.addEventListener('keydown', (e) => { if (e.key === 'Escape' && input.value && filters.hidden) { e.preventDefault(); reset(); } });
+  clear.addEventListener('click', reset);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (touch) input.blur(); // puts the phone's keyboard away
+    else if (input.value.trim()) timeline.querySelector<HTMLElement>('li:not([hidden]) .entry')?.focus();
+  });
+  // "/" jumps to the search bar, as on many developer sites.
+  addEventListener('keydown', (e) => {
+    if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || document.documentElement.classList.contains('open')) return;
+    if ((e.target as Element).closest('input:not([type=checkbox], [type=radio]), textarea')) return;
+    e.preventDefault(); input.focus();
+  });
+  if (input.value) { loadIndex(); search(); } // the browser may restore the text when someone comes back
+</script>

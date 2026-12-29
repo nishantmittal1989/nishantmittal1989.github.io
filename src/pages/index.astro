@@ -1,62 +1,56 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
-import RequestFlow from '../components/RequestFlow.astro';
-import { LINKEDIN_URL } from '../consts';
-import { url, isVisible } from '../utils';
-
-const posts = (await getCollection('blog', isVisible))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
-const spec = [
-  ['role', 'Principal Engineer, Tinder (Match Group)'],
-  ['focus', 'Backend distributed systems, platforms, APIs'],
-  ['experience', '15 years'],
-  ['writing', 'AI for the systems we build and run'],
-  ['format', 'Five-minute reads'],
-];
+import PostTimeline from '../components/PostTimeline.astro';
+import { AUTHOR, LINKEDIN_URL } from '../consts';
 ---
-<BaseLayout>
-  <section class="hero">
-    <p class="eyebrow">// principal engineer · backend distributed systems</p>
-    <h1>Nishant Mittal</h1>
-    <p class="lead">
-      Short, practical writing on AI, through the eyes of someone who builds the platforms it runs on:
-      latency, failure, cost and trust.
-    </p>
-    <dl class="spec">
-      {spec.map(([k, v]) => (<div><dt>{k}</dt><dd>{v}</dd></div>))}
-    </dl>
-    <p class="cta">
-      <a class="button" href={url('/blog/')}>Read the blog</a>
-      <a class="button ghost" href={LINKEDIN_URL} target="_blank" rel="me noopener">Follow on LinkedIn ↗</a>
-    </p>
+<BaseLayout profile>
+  <PostTimeline />
+
+  <div id="profile" class="column">
+  <section class="glass intro">
+    <div>
+      <h1>{AUTHOR}</h1>
+      <p class="role">Principal Engineer at Tinder, Match Group</p>
+    </div>
+    <div>
+      <p class="lead">
+        I design and build the backend platforms that keep large consumer apps fast, reliable and
+        easy to change. I've spent 15 years in backend distributed systems.
+      </p>
+      <a class="button" href={LINKEDIN_URL} target="_blank" rel="me noopener">Connect on LinkedIn</a>
+    </div>
   </section>
 
-  <section class="panel">
-    <h2 class="section-title"><span>01</span> The path every AI request takes</h2>
-    <p>
-      An AI feature is still a request moving through a system. Most of what makes it fast, safe and
-      affordable happens in the layers around the model, and that's what I write about.
-    </p>
-    <RequestFlow />
+  <section class="glass">
+    <h2>Experience</h2>
+    <div class="job">
+      <h3>Tinder, Match Group</h3>
+      <p>
+        I've worked on platforms that Match Group brands share, starting with the Tinder Service Platform,
+        which runs shared services like selfie verification, user consent and authentication.
+      </p>
+      <p>
+        I worked on creating the Tinder API Gateway, which now serves Tinder, Hinge, OkCupid and other brands,
+        and led the working group behind Tinder's API Style Guide, which our backend engineers follow when
+        they build new services.
+      </p>
+      <p>
+        Today I work across the engineering org, helping leadership identify the most critical technical
+        problems to solve to move the business forward.
+      </p>
+    </div>
+    <div class="job">
+      <h3>American Express</h3>
+      <p>Led real-time capabilities for the OneIdentity and Customer 360 platforms.</p>
+    </div>
+    <div class="job">
+      <h3>Cox Communications</h3>
+      <p>Built enterprise applications.</p>
+    </div>
+    <div class="job">
+      <h3>Georgia Tech</h3>
+      <p>Master's degree.</p>
+    </div>
   </section>
-
-  <section class="panel">
-    <h2 class="section-title"><span>02</span> Latest writing</h2>
-    {posts.length === 0 && <p class="muted">First posts are on the way.</p>}
-    <ol class="post-list">
-      {posts.slice(0, 5).map((post, i) => <PostCard post={post} index={i} />)}
-    </ol>
-  </section>
-
-  <section class="panel">
-    <h2 class="section-title"><span>03</span> This page is a system too</h2>
-    <p>
-      The gears behind this page are real involute spur gears, generated from gear geometry at build
-      time and meshed so each pair turns at the right ratio as you scroll. The site ships as static
-      HTML with a few lines of JavaScript, and it stays still if you've asked your device for less motion.
-    </p>
-    <p><a href={url('/colophon/')}>Read how it works →</a></p>
-  </section>
+  </div>
 </BaseLayout>

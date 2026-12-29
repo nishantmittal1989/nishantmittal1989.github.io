@@ -1,0 +1,47 @@
+---
+// The profile picture. Hover shows the name and tagline; a click opens the full profile (the `open`
+// class on <html>). On other pages it links to the profile instead.
+// To set the picture, save it as src/assets/profile.jpg (or .png, .webp, .avif).
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { AUTHOR } from '../consts';
+import { url } from '../utils';
+
+const { inPlace } = Astro.props;
+const Tag = inPlace ? 'button' : 'a';
+const attrs = inPlace ? { type: 'button', 'aria-expanded': 'false', 'aria-controls': 'profile' } : { href: url('/#about') };
+
+const found = Object.values(import.meta.glob<{ default: ImageMetadata }>('../assets/profile.{jpg,jpeg,png,webp,avif}', { eager: true }));
+const photo = found[0]?.default;
+const initials = AUTHOR.split(' ').map((w) => w[0]).join('');
+---
+<Tag class="beacon" {...attrs} aria-label={`About ${AUTHOR}`}>
+  <span class="portrait">
+    {photo ? <Image src={photo} alt="" width={240} height={240} fit="cover" loading="eager" /> : <span class="monogram">{initials}</span>}
+  </span>
+  <span class="peek" aria-hidden="true">
+    <span class="peek-name">{AUTHOR}</span>
+    <span class="peek-role">Technology Enthusiast</span>
+  </span>
+  <span class="beacon-close" aria-hidden="true">Close</span>
+</Tag>
+
+<script>
+  const root = document.documentElement;
+  const beacon = document.querySelector<HTMLElement>('.beacon')!;
+
+  function toggle(open: boolean) {
+    root.classList.toggle('open', open);
+    beacon.setAttribute('aria-expanded', String(open));
+    history.replaceState(null, '', open ? '#about' : location.pathname);
+    scrollTo(0, 0);
+    dispatchEvent(new Event('profiletoggle')); // the network reframes itself
+  }
+  if ('home' in root.dataset) {
+    beacon.addEventListener('click', () => toggle(!root.classList.contains('open')));
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('open')) { toggle(false); beacon.focus(); }
+    });
+    if (location.hash === '#about') toggle(true);
+  }
+</script>

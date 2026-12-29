@@ -1,22 +1,10 @@
 ---
 title: "Your LLM is just another flaky dependency"
 description: "Treat model calls like any remote service: timeouts, retries, fallbacks, backpressure and observability still decide whether your AI feature holds up in production."
-pubDate: 2027-01-06
-tags: ["ai", "reliability", "distributed-systems"]
-draft: true
+pubDate: 2026-12-28
+tags: ["AI", "Reliability"]
+draft: false
 ---
-
-<!--
-OUTLINE (delete this block when you publish)
-Hook: an LLM call is a remote call with seconds of latency, rate limits and output you can't predict.
-1. Set deadlines, not just timeouts (time to first token vs total time).
-2. Retry carefully (which errors, backoff with jitter, Retry-After, idempotency for tool calls).
-3. Plan the fallback before you need it (smaller model, cache, degrade the feature).
-4. Rate limits are measured in tokens (quotas per caller, queues, shed load early).
-5. Validate output like untrusted input (schema checks, bounded repair retries).
-6. Measure what matters (p50/p99, tokens and cost per request, error mix).
-Takeaway: the six-question checklist at the end.
--->
 
 The first time you put a model call in a request path, it feels like magic. The second time, it feels like a pager.
 

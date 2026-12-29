@@ -3,6 +3,11 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { url } from '../utils';
 ---
 <BaseLayout title="Page not found">
-  <h1>Page not found</h1>
-  <p>That page doesn't exist. <a href={url('/')}>Go back home</a>.</p>
+  <div class="column"><section class="glass intro">
+    <h1>Page not found</h1>
+    <div>
+      <p class="lead">There's nothing at this address.</p>
+      <a class="button" href={url('/')}>Go to my profile</a>
+    </div>
+  </section></div>
 </BaseLayout>

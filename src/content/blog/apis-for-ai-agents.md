@@ -1,21 +1,10 @@
 ---
 title: "Your next API client is an AI agent"
 description: "AI agents read your docs literally, retry often and pay for every byte. A few API design habits make them far more reliable, and help human developers too."
-pubDate: 2027-01-13
-tags: ["ai", "agents", "api-design"]
-draft: true
+pubDate: 2026-12-28
+tags: ["AI", "API Design"]
+draft: false
 ---
-
-<!--
-OUTLINE (delete this block when you publish)
-Hook: agents call APIs for users now; they read docs literally and act fast.
-1. Names and descriptions are the interface (consistent naming, OpenAPI descriptions).
-2. Errors should say how to recover (machine-readable codes, what to do next).
-3. Expect retries (idempotency keys on every write).
-4. Keep responses small and predictable (pagination, field selection, context cost).
-5. Put guardrails in the platform (scoped tokens, per-agent limits, confirm risky actions, audit).
-Takeaway: a good API style guide is now part of your AI strategy.
--->
 
 For years, our API clients were apps written by developers who read the docs, asked questions in Slack and learned our quirks. That's changing. More and more calls now come from AI agents acting for a user.
 

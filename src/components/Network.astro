@@ -1,0 +1,13 @@
+---
+// The glowing network behind the page (src/scripts/network.ts). It loads after the text,
+// fades in, and leaves a plain dark backdrop on browsers without WebGL.
+---
+<div class="backdrop" aria-hidden="true">
+  <canvas id="network"></canvas>
+</div>
+<script>
+  const canvas = document.querySelector<HTMLCanvasElement>('#network')!;
+  import('../scripts/network')
+    .then(({ mountNetwork }) => mountNetwork(canvas))
+    .catch((error) => console.warn('Network backdrop unavailable:', error));
+</script>

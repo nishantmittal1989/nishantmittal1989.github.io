@@ -1,18 +1,19 @@
-# Nishant Mittal: AI blog
+# Nishant Mittal: profile site
 
-A small, fast personal site built with [Astro](https://astro.build), hosted free on GitHub Pages.
-Pages: Home, Blog, About and "How this site works", plus an RSS feed and sitemap. LinkedIn is linked in the header, footer and on every post.
+A single-page profile built with [Astro](https://astro.build), hosted free on GitHub Pages: smoked glass panels over a glowing network whose signals travel from node to node as you scroll.
 
-## The design
+## Change things
 
-- **Blueprint backdrop:** a train of eight involute spur gears, generated from gear geometry at build time (`src/lib/gears.ts`) and laid out so every pair meshes (`src/lib/train.ts`). The build fails if two gears would collide.
-- **Scroll drive:** `src/components/ScrollDrive.astro` turns the train as you scroll. It writes one CSS variable per frame, and each gear turns at its own ratio (`ω₂ = −ω₁ · z₁ / z₂`). A small readout in the corner shows the angle and speed.
-- **Request flow:** the home page diagram (`src/components/RequestFlow.astro`) shows a request moving through client, gateway, service and model, with no JavaScript.
-- **Reading progress:** posts show a progress bar using CSS scroll-driven animations where the browser supports them.
-- **Motion off:** if the reader's device is set to reduce motion, nothing moves.
-- **Light and dark:** colours follow the reader's system setting (`src/styles/global.css`).
+- Text: `src/pages/index.astro`. Each `<section class="glass">` is one panel; copy one to add a section.
+- Your picture: save it as `src/assets/profile.jpg` (or `.png`, `.webp`, `.avif`). A square photo with your face centred works best. Restart `npm run dev` after adding or renaming it. With no picture, the icon shows your initials.
+- The profile icon and its hover introduction: `src/components/ProfileIcon.astro`
+- Name, description and LinkedIn link: `src/consts.ts`
+- Text colours, spacing and glass: `src/styles/global.css`
+- The network: `src/scripts/network.ts`, built with [three.js](https://threejs.org). `UNITS_PER_PX` sets how far signals travel as you scroll, `IDLE_SPEED` how fast they drift on the home page, `RAMP` holds the colours, and the `buildNet(...)` lines set how many nodes there are.
 
-To change the gears, edit the tooth counts and angles in `src/lib/train.ts`. Gears that mesh must share the same module.
+The network is drawn in code, so there are no image files. Signals drift gently on the home page. While someone reads, two keep passing by (`ALWAYS_ON`) and the rest move only with the scroll. If a reader's device is set to reduce motion they stay still, and without WebGL the page shows a plain dark backdrop.
+
+The home page lists every post from `src/content/blog/`, plus the articles published on other sites from `src/articles.ts`, on a timeline, newest first (`src/components/PostTimeline.astro`). When the list is taller than the window it scrolls on its own, and that scrolling moves the signals. Hovering, or a first tap on a phone, opens a preview made from the post's `description` and its `##` headings. The filter panel (topics, reading time, date) is built from the posts' own `tags`, lengths and dates, so a new tag shows up by itself. The search bar looks through title, summary, tags, date and full text; new posts are included automatically (`src/pages/search.json.ts`). Articles on other sites are searched by everything except their full text.
 
 ## Run it on your computer
 
@@ -23,7 +24,28 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:4321. Posts marked `draft: true` show here with a yellow Draft label, and are left out of the published site.
+Open http://localhost:4321.
+
+## Write a new post
+
+With Claude Code, open this folder, share your post and say "add this blog to the website". `CLAUDE.md` tells it the rest: topics, filters, preview, search and checks. To do it by hand:
+
+1. Add a Markdown file in `src/content/blog/`, for example `my-new-post.md`. The file name becomes the address: `/blog/my-new-post/`.
+2. Start it with this header:
+   ```markdown
+   ---
+   title: "Your title"
+   description: "One or two sentences. This shows on the blog list and in LinkedIn previews."
+   pubDate: 2027-01-20
+   tags: ["AI", "API Design"]
+   draft: true
+   ---
+   ```
+   `tags` are the topics in the filter panel. Reuse the existing ones where they fit, spelled the same; a new one is added to the filters by itself.
+3. Write the post below the header in Markdown. About 1,000 to 1,200 words is a five-minute read; the site shows the reading time for you.
+4. Preview with `npm run dev`. When it's ready, change `draft: true` to `draft: false`, then commit and push.
+
+For an article published on another site, add an entry to `src/articles.ts` instead.
 
 ## Publish on GitHub Pages (free)
 
@@ -42,50 +64,6 @@ Open http://localhost:4321. Posts marked `draft: true` show here with a yellow D
 5. The workflow in `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`. Watch it under the **Actions** tab; the first run takes a couple of minutes.
 
 Keep `package-lock.json` in the repo, because the deploy action uses it.
-
-## Update a site you've already pushed
-
-Copy everything from this folder into your local repo folder (replace existing files; don't copy `node_modules` or `dist`), then:
-
-```bash
-npm install
-npm run dev      # check it at http://localhost:4321
-git add .
-git commit -m "Redesign: blueprint gear train"
-git push
-```
-
-The Actions workflow publishes the new version in a couple of minutes.
-
-## Write a new post
-
-1. Add a Markdown file in `src/content/blog/`, for example `my-new-post.md`. The file name becomes the address: `/blog/my-new-post/`.
-2. Start it with this header:
-   ```markdown
-   ---
-   title: "Your title"
-   description: "One or two sentences. This shows on the blog list and in LinkedIn previews."
-   pubDate: 2027-01-20
-   tags: ["ai"]
-   draft: true
-   ---
-   ```
-3. Write the post below the header in Markdown. About 1,000 to 1,200 words is a five-minute read; the site shows the reading time for you.
-4. Preview with `npm run dev`. When it's ready, change `draft: true` to `draft: false`, then commit and push.
-
-The two starter posts still have an outline in an HTML comment at the top. Delete that block before you publish them.
-
-## Change your details
-
-- Name, tagline and LinkedIn link: `src/consts.ts`
-- About page: `src/pages/about.astro`
-- Colors and fonts: `src/styles/global.css`
-
-## Link it to LinkedIn
-
-- **Contact info:** on your profile, edit Contact info and add the site under Website.
-- **Featured:** add the site, or each new post, as a link in your Featured section.
-- **Sharing posts:** each post has a "share it on LinkedIn" link at the bottom. Add two or three lines on why the post matters and post the link.
 
 ## Use your own domain later (optional)
 
